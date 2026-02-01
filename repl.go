@@ -13,6 +13,7 @@ type config struct {
 	pokeapiClient    pokeapi.Client
 	nextLocationsURL *string
 	prevLocationsURL *string
+	caughtPokemon    map[string]pokeapi.Pokemon
 }
 
 func startRepl(cfg *config) {
@@ -28,10 +29,11 @@ func startRepl(cfg *config) {
 		}
 
 		commandName := words[0]
+		args := words[1:]
 
 		command, exists := getCommands()[commandName]
 		if exists {
-			err := command.callback(cfg)
+			err := command.callback(cfg, args...)
 			if err != nil {
 				fmt.Println(err)
 			}
@@ -52,7 +54,7 @@ func cleanInput(text string) []string {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, ...string) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -71,6 +73,26 @@ func getCommands() map[string]cliCommand {
 			name:        "mapb",
 			description: "Get the previous page of locations",
 			callback:    cmdMapb,
+		},
+		"explore": {
+			name:        "explore",
+			description: "See a list of all the Pokémon located at the area",
+			callback:    cmdExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Attempt to catch a Pokémon",
+			callback:    cmdCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "View details about a caught Pokémon",
+			callback:    cmdInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "List all caught Pokémon",
+			callback:    cmdPokedex,
 		},
 		"exit": {
 			name:        "exit",

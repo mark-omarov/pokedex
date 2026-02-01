@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-func cmdHelp(cfg *config) error {
+func cmdHelp(cfg *config, args ...string) error {
 	fmt.Println()
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("Usage:")
